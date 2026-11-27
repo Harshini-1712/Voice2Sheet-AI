@@ -1,0 +1,11 @@
+# Voice2Sheet Gemini upgrade
+
+1. Back up the existing project, especially output and uploads. Extract the ZIP and copy the source into your existing project, preserving .venv, .env, output and uploads.
+2. Create an API key at https://aistudio.google.com/apikey. Add GEMINI_API_KEY=your-key and GEMINI_MODEL=gemini-3.8-flash to the existing .env (or create .env). Model is configurable; use a model enabled for your account if this model is unavailable.
+3. Activate your existing Python 3.11 environment and run `python app.py`. No new Python package is required by the Gemini adapter; it uses the standard library HTTPS client. Install the existing requirements if starting fresh.
+4. Open http://127.0.0.1:5000 and refresh. http://127.0.0.1:5000/api/health reports gemini_configured (key present, not a live connection check).
+5. Upload a test workbook. Try “Could you track down employee ID 1?”, “What did that person sell in January?”, “How many entries in the IT department?”, “Calculate the total of January Sales”, “Rename this worksheet to Reports”, “Clear this sheet” then “no”, and “undo”. Read actual responses. Test both typed and voice input and enable accessibility mode.
+
+Gemini receives commands, headers, sheet names, bounded recent command/result history and search context, not the entire workbook. These can include personal information; only use cloud AI with data you are permitted to share. Key never goes to the browser. Blank key disables Gemini. Requests can time out or hit billing/quota limits; connection errors fall back to offline rules, invalid model outputs are rejected. The model selects a structured tool plan, validated locally, rather than running code. Unsupported operations use the old interpreter. Gemini write/copy and destructive actions request confirmation; review the proposed target. Conversation history and undo stack are session-memory only. Workbook autosave remains on disk. Read-only aggregation uses numeric cells, not formulas. Search retains the existing first-row header heuristic. Full preview is not virtualized.
+
+Tests: `python -m unittest discover -v`. Includes mocked Gemini HTTP and workbook tests. Live Gemini, Flask HTTP, Windows browser/microphone and screen reader tests were not possible in the build environment; use the above acceptance steps locally. No API key included.
